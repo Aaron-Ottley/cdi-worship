@@ -1,0 +1,52 @@
+/**
+ * CDI Worship — Design System Tokens
+ * Single source of truth for all colours, fonts, radii, and shadows.
+ * Tailwind config reads from these via CSS variables — no hardcoded values
+ * elsewhere in the codebase. Any new colour must be added here first.
+ *
+ * Mode rule:
+ * - Operator UI uses light tokens (--color-bg-light, --color-text-primary)
+ * - Audience display uses dark tokens (--color-bg-dark, --color-text-on-dark)
+ */
+
+:root {
+  /* Brand */
+  --color-navy: #1e2470;
+  --color-navy-dark: #151a5e;
+  --color-flame: #f97316;
+  --color-flame-core: #dc2626;
+
+  /* Light UI (operator) */
+  --color-bg-light: #ffffff;
+  --color-bg-soft: #f5f5f5;
+  --color-surface-light: #efefef;
+  --color-text-primary: #1a1a2e;
+  --color-text-muted: #555577;
+
+  /* Dark UI (audience display) */
+  --color-bg-dark: #0f1020;
+  --color-surface-dark: #1a1d35;
+  --color-text-on-dark: #f0ede8;
+  --color-text-muted-dark: #9090b0;
+
+  /* Status */
+  --color-success: #2ecc71;
+  --color-warning: #f39c12;
+  --color-danger: #e74c3c;
+
+  /* Typography */
+  --font-brand: 'Oswald', sans-serif;
+  --font-heading: 'Montserrat', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-scripture: 'Lora', serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+
+  /* Effects */
+  --shadow-flame: 0 0 24px rgba(249, 115, 22, 0.25);
+  --shadow-navy: 0 4px 20px rgba(30, 36, 112, 0.2);
+}

@@ -1,0 +1,14 @@
+# Reference repositories — used for architecture audit only, not tracked
+FreeShow-main.zip
+OpenLP-3.1.7.tar.gz
+repos/
+
+# OS noise
+.DS_Store
+
+# CDI Worship project has its own .gitignore inside cdi-worship/
+# Don't accidentally track its node_modules or build output from this level
+cdi-worship/node_modules/
+cdi-worship/out/
+cdi-worship/dist/
+cdi-worship/release/
