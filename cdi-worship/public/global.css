@@ -1,20 +1,4 @@
-/* CDI Worship — global stylesheet
-   Implements the CDI Worship design package (April 2026, _design/project/styles.css)
-   on top of FreeShow's existing component tree.
-
-   Strategy: keep FreeShow's CSS-variable contract intact (--primary, --text, etc.)
-   so every Svelte component inherits the new look without touching component
-   source. We *flip the polarity* of the FreeShow palette: --primary becomes a
-   LIGHT surface and --text becomes a DARK foreground, matching the design.
-
-   The audience output still uses --void (#0F1020) for the projector surface.
-
-   FreeShow's built-in theme picker can still override these at runtime; this
-   file just sets the factory default. */
-
-/* Helvetica Neue is the design's only typeface — system stack covers Mac, Win, Linux.
-   The FreeShow CMGSans font files remain on disk but are no longer referenced from
-   --font-family. They can be re-enabled by editing this file or via theme picker. */
+/* custom CMG Sans */
 @font-face {
     font-family: "CMGSans";
     src: url("./fonts/CMGSans-Medium.ttf");
@@ -44,50 +28,30 @@
 }
 
 :root {
-    /* === CDI Worship design tokens (canonical names from the design package) === */
-    --cdi-navy:          #1E2470;
-    --cdi-navy-2:        #2A3185;
-    --cdi-flame:         #F97316;
-    --cdi-flame-soft:    #FFF1E6;
-    --cdi-bg:            #F5F5F5;
-    --cdi-surface:       #FFFFFF;
-    --cdi-text:          #1A1A2E;
-    --cdi-text-muted:    #555577;
-    --cdi-border:        #EFEFEF;
-    --cdi-border-strong: #E2E2E8;
-    --cdi-void:          #0F1020;
-    --cdi-hover:         #FAFAFC;
+    --primary: #1a1a1a;
+    --primary-lighter: #2a2a2a;
+    --primary-darker: #101010;
+    --primary-darkest: #000000;
+    --text: #f2f2f2;
+    --textInvert: #131313;
+    --secondary: #e8e8e8;
+    --secondary-opacity: rgba(232, 232, 232, 0.35);
+    --secondary-text: #000000;
+    --transparent: #1a1a1a;
 
-    /* === FreeShow's legacy variable contract — mapped onto the new tokens.
-       FreeShow components reference these names; remapping keeps them working
-       while applying the new visual language. === */
-    --primary:          var(--cdi-surface);     /* Was dark grey; now white panel */
-    --primary-lighter:  var(--cdi-bg);          /* Was lifted-dark; now soft page bg */
-    --primary-darker:   var(--cdi-border);      /* Subtle 1px divider tone */
-    --primary-darkest:  var(--cdi-border-strong);
+    --accent: #90caf9;
 
-    --text:        var(--cdi-text);             /* Was light-on-dark; now dark-on-light */
-    --textInvert:  #FFFFFF;                     /* For the rare dark surface (e.g. live navy button) */
+    --connected: #27a827;
+    --disconnected: #a82727;
 
-    --secondary:           var(--cdi-flame);    /* Replaces magenta with flame */
-    --secondary-opacity:   rgba(249, 115, 22, 0.18);
-    --secondary-text:      #FFFFFF;
-    --transparent:         rgba(30, 36, 112, 0.05);
+    --red: rgb(255 0 0 / 0.25);
 
-    --accent:        var(--cdi-navy);
+    --hover: rgb(255 255 255 / 0.05);
+    --focus: rgb(255 255 255 / 0.1);
 
-    --connected:     #18A957;
-    --disconnected:  #C8344C;
-
-    --red:    rgba(200, 52, 76, 0.18);
-
-    --hover:  rgba(30, 36, 112, 0.04);
-    --focus:  rgba(249, 115, 22, 0.16);
-
-    /* Single typeface for the entire UI — Helvetica Neue with safe system fallback.
-       The audience output uses inline overrides for display weights/sizes. */
-    --font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    --font-size: 13px;
+    /* https://css-tricks.com/snippets/css/system-font-stack/ */
+    --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    --font-size: 1em;
 
     --navigation-width: 290px;
 }
@@ -113,66 +77,57 @@ body {
     display: flex;
     flex-direction: column;
     color: var(--text);
-    background-color: var(--cdi-bg);
     box-sizing: border-box;
+    /* gradient color background transition not easily possible */
+    /* https://stackoverflow.com/questions/6542212/use-css3-transitions-with-gradient-backgrounds */
     transition: background-color 0.5s;
 
     font-family: var(--font-family);
     font-size: var(--font-size);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
 }
 
-/* Light-mode scrollbars — neutral grey, no flame accent.
-   Matches the design package's understated treatment. */
+/* scroll bar */
 ::-webkit-scrollbar {
-    width: 9px;
-    height: 9px;
+    width: 8px;
+    height: 8px;
 }
 
 ::-webkit-scrollbar-track,
 ::-webkit-scrollbar-corner {
-    background: transparent;
+    background: rgb(255 255 255 / 0.05);
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #D8D8DE;
-    border: 2px solid transparent;
-    background-clip: padding-box;
-    border-radius: 8px;
+    background: rgb(255 255 255 / 0.3);
+    border-radius: 6px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background-color: #C0C0C8;
-    background-clip: padding-box;
+    background: rgb(255 255 255 / 0.5);
 }
 
-/* Selection — soft flame tint */
+/* selection */
 ::selection {
     background-color: var(--secondary-opacity);
-    color: var(--cdi-text);
 }
 
-/* Headings — dark text (was flame in FreeShow's default), tight tracking.
-   The design uses headings as quiet structural markers, not accent text. */
 h1,
 h2,
 h3,
 h4,
 h5,
 h6 {
-    color: var(--cdi-text);
+    color: var(--secondary);
     transition: color 0.5s;
 
     text-overflow: ellipsis;
     overflow: hidden;
     white-space: nowrap;
     font-weight: 600;
-    letter-spacing: -0.01em;
 }
 
 h1 {
-    font-weight: 700;
+    font-weight: bold;
 }
 
 p {
@@ -181,18 +136,11 @@ p {
     white-space: nowrap;
 }
 
-/* Focus rings — flame, subtle, matching the design's input focus state */
-:focus-visible {
-    outline: 2px solid var(--cdi-flame);
-    outline-offset: 1px;
-    border-radius: 4px;
-}
-
-/* CHECKERED — used by FreeShow for transparent-background previews.
-   Adjusted contrast for light mode. */
+/* CHECKERED */
 
 .checkered {
-    background: repeating-conic-gradient(rgba(60, 60, 75, 0.08) 0% 25%, transparent 0% 50%) 50% / 26px 26px;
+    /* background-color: var(--transparent); */
+    background: repeating-conic-gradient(rgba(70, 70, 80, 0.15) 0% 25%, transparent 0% 50%) 50% / 26px 26px;
 }
 
 /* OPTIMIZED MODE */

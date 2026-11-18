@@ -309,12 +309,12 @@ export const dataFolderNames = {
     cloud: "Cloud"
 }
 
-// Documents/FreeShow
+// Documents/CDI Worship
 export function getDefaultDataFolderRoot() {
     const documentsPath = getMediaFolderPath("documents")
     if (!documentsPath) return appDataPath
 
-    const appFolderName = "FreeShow"
+    const appFolderName = "CDI Worship"
     return createFolder(path.join(documentsPath, appFolderName))
 }
 export function getDataFolderRoot() {

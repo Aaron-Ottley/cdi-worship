@@ -26,14 +26,11 @@ win:
     icon: build/public/icon.png
     asarUnpack:
         - "**/node_modules/macadam/**/*.node"
-    # NOTE (CDI fork): Windows code-signing is disabled for now.
-    # Re-enable when CDI obtains an EV certificate (see CDI_ROADMAP.md Phase 8).
-    # Original FreeShow Azure config kept here as a reference:
-    # azureSignOptions:
-    #     publisherName: Live Church Solutions
-    #     endpoint: https://wus2.codesigning.azure.net/
-    #     certificateProfileName: FreeShow
-    #     codeSigningAccountName: FreeShow
+    azureSignOptions:
+        publisherName: Live Church Solutions
+        endpoint: https://wus2.codesigning.azure.net/
+        certificateProfileName: FreeShow
+        codeSigningAccountName: FreeShow
 
 # linux
 
@@ -82,7 +79,7 @@ mac:
         com.apple.security.device.audio-input: true
         com.apple.security.device.camera: true
 
-afterSign: scripts/macos/notarize.js
+# afterSign: scripts/macos/notarize.js  (CDI has no Apple notarization account)
 
 dmg:
     background: build/public/dmg.png
