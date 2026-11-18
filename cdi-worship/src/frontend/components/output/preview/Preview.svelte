@@ -250,6 +250,7 @@
 <svelte:window on:keydown={keydown} />
 
 <div id="previewArea" class="main">
+    <div class="paneTitle">Live</div>
     {#if enablePreview}
         <PreviewOutputs />
 
@@ -298,6 +299,13 @@
 </div>
 
 <style>
+    .paneTitle {
+        padding: 4px 10px;
+        background: var(--primary-darker);
+        font-size: 0.85em;
+        font-weight: 600;
+    }
+
     .main {
         /* max-height: 50%; */
         flex: 1;

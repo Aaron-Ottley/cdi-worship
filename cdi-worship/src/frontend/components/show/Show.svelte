@@ -1,11 +1,12 @@
 <script lang="ts">
-    import { activeProject, activeShow, outLocked, projects, resized, showsCache, special, templateApplied } from "../../stores"
+    import { activeProject, activeShow, outLocked, previewMode, projects, resized, showsCache, special, templateApplied } from "../../stores"
     import { DEFAULT_WIDTH } from "../../utils/common"
     import Capture from "../drawer/live/Capture.svelte"
     import NdiStream from "../drawer/live/NDIStream.svelte"
     import { createGlobalTimerFromLocalTimer } from "../drawer/timers/timers"
     import { setOutput } from "../helpers/output"
     import HoverButton from "../inputs/HoverButton.svelte"
+    import PreviewOutput from "./PreviewOutput.svelte"
     import Splash from "../main/Splash.svelte"
     import Camera from "../output/Camera.svelte"
     import Layouts from "../slide/Layouts.svelte"
@@ -96,6 +97,10 @@
             <Splash />
         {/if}
     </div>
+
+    {#if show && (show.type || "show") === "show" && $previewMode}
+        <PreviewOutput />
+    {/if}
 
     {#if show && (show.type || "show") === "show"}
         <ShowNotes />
