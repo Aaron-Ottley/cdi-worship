@@ -112,16 +112,17 @@
         <TopButton id="edit" disabled={editDisabled} />
         <TopButton id="stage" />
         <!-- EasyWorship-style quick action: one big Clear button always in reach -->
-        <Button id="go_live_button" title="Send the previewed slide to the outputs [Enter]" on:click={() => goLiveRequest.update((n) => n + 1)} disabled={!$previewSlide || !$previewMode} style="padding: 0 22px;margin-inline-start: 12px;border-bottom: 2px solid var(--secondary);">
-            <Icon id="play" size={1.4} white />
-            <span style="margin-inline-start: 8px;font-weight: 600;">Go Live</span>
+        <Button id="go_live_button" title="Send the previewed slide to the outputs [Enter]" on:click={() => goLiveRequest.update((n) => n + 1)} disabled={!$previewSlide || !$previewMode} style="padding: 0 20px;margin-inline-start: 10px;flex-direction: column;gap: 2px;border-bottom: 2px solid var(--secondary);">
+            <Icon id="play" size={1.6} white />
+            <span style="font-weight: 600;font-size: 0.85em;">Go Live</span>
         </Button>
-        <Button id="preview_mode_button" title="Preview then Go Live (like EasyWorship). Off = click sends slide live immediately" on:click={() => previewMode.update((v) => !v)} style="padding: 0 14px;{$previewMode ? 'border-bottom: 2px solid var(--secondary);' : ''}">
-            <span style="font-weight: 600;">Preview: {$previewMode ? "On" : "Off"}</span>
+        <Button id="preview_mode_button" title="Preview then Go Live (like EasyWorship). Off = click sends slide live immediately" on:click={() => previewMode.update((v) => !v)} style="padding: 0 14px;margin-inline-start: 10px;flex-direction: column;gap: 2px;{$previewMode ? 'border-bottom: 2px solid var(--secondary);' : ''}">
+            <Icon id="display" size={1.6} white />
+            <span style="font-weight: 600;font-size: 0.85em;">Preview {$previewMode ? "On" : "Off"}</span>
         </Button>
-        <Button id="clear_all_button" title="Clear all outputs [Esc]" on:click={() => clearAll(true)} style="padding: 0 22px;margin-inline-start: 12px;border-bottom: 2px solid var(--secondary);">
-            <Icon id="clear" size={1.4} white />
-            <span style="margin-inline-start: 8px;font-weight: 600;">Clear</span>
+        <Button id="clear_all_button" title="Clear all outputs [Esc]" on:click={() => clearAll(true)} style="padding: 0 20px;margin-inline-start: 10px;flex-direction: column;gap: 2px;border-bottom: 2px solid var(--secondary);">
+            <Icon id="clear" size={1.6} white />
+            <span style="font-weight: 600;font-size: 0.85em;">Clear</span>
         </Button>
     </span>
     <span style="width: var(--navigation-width);justify-content: flex-end;">
@@ -176,8 +177,8 @@
         display: flex;
         justify-content: space-between;
         z-index: 30;
-        min-height: 40px;
-        height: 40px;
+        min-height: 58px;
+        height: 58px;
 
         box-shadow: 0 0 4px rgb(0 0 0 / 0.4);
 

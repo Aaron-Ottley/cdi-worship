@@ -290,7 +290,7 @@
         "recording": "Right click a screen or window to start a recording."
     },
     "remote": {
-        "projects": "Projects",
+        "projects": "Schedule",
         "project": "Project",
         "shows": "Shows",
         "show": "Show",
@@ -383,13 +383,13 @@
         "change_folder": "Choose another location"
     },
     "tabs": {
-        "shows": "Shows",
+        "shows": "Library",
         "shows_info": "A show is made up of slides; it can be a song, presentation, media, scripture, and more.",
         "media": "Media",
         "overlays": "Overlays",
         "audio": "Audio",
         "effects": "Effects",
-        "scripture": "Scripture",
+        "scripture": "Scriptures",
         "calendar": "Calendar",
         "functions": "Functions",
         "actions": "Actions",
@@ -398,7 +398,7 @@
         "timers": "Timers",
         "variables": "Variables",
         "triggers": "Triggers",
-        "templates": "Templates",
+        "templates": "Themes",
         "web": "Web",
         "search_tip": "Drawer content search"
     },
@@ -571,7 +571,7 @@
         "show": "New show",
         "empty_show": "New empty show",
         "show_convert": "Convert to show",
-        "project": "New project",
+        "project": "New schedule",
         "section": "New section",
         "style": "New style",
         "profile": "New profile",
@@ -1645,7 +1645,7 @@
         "artistUrl": "Artist page"
     },
     "guide_title": {
-        "projects": "Projects",
+        "projects": "Schedule",
         "project": "Project",
         "drawer": "The Drawer",
         "categories": "Categories",
