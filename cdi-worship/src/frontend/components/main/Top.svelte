@@ -21,6 +21,16 @@
     $: editDisabled = $activeEdit.id && ($activeEdit.type || "show") !== "show" ? false : $activeShow && ($activeShow?.type || "show") === "show" ? isLocked : $activeShow?.type === "pdf" || !$activeShow?.id
     $: physicalOutputWindows = Object.values($outputs).filter((a) => a.enabled && !a.invisible)
 
+    // Logo / Black screen: stored on every output so output windows (separate processes) receive it through the synced outputs store
+    $: screenMode = (Object.values($outputs).find((a: any) => a.enabled) as any)?.screenMode || null
+    function setScreenMode(mode: "logo" | "black") {
+        const next = screenMode === mode ? null : mode
+        outputs.update((all: any) => {
+            Object.keys(all).forEach((id) => (all[id].screenMode = next))
+            return all
+        })
+    }
+
     let confirm = false
     let disableClick = false
     let cancelConfirmTimeout: NodeJS.Timeout | null = null
@@ -119,6 +129,14 @@
         <Button id="preview_mode_button" title="Preview then Go Live (like EasyWorship). Off = click sends slide live immediately" on:click={() => previewMode.update((v) => !v)} style="padding: 0 14px;margin-inline-start: 10px;flex-direction: column;gap: 2px;{$previewMode ? 'border-bottom: 2px solid var(--secondary);' : ''}">
             <Icon id="display" size={1.6} white />
             <span style="font-weight: 600;font-size: 0.85em;">Preview {$previewMode ? "On" : "Off"}</span>
+        </Button>
+        <Button id="logo_button" title="Show the CDI logo on every output" on:click={() => setScreenMode("logo")} style="padding: 0 16px;margin-inline-start: 10px;flex-direction: column;gap: 2px;{screenMode === "logo" ? 'border-bottom: 2px solid var(--secondary);background: var(--primary-lighter);' : ''}">
+            <Icon id="image" size={1.6} white />
+            <span style="font-weight: 600;font-size: 0.85em;">Logo</span>
+        </Button>
+        <Button id="black_button" title="Black out every output" on:click={() => setScreenMode("black")} style="padding: 0 16px;margin-inline-start: 10px;flex-direction: column;gap: 2px;{screenMode === "black" ? 'border-bottom: 2px solid var(--secondary);background: var(--primary-lighter);' : ''}">
+            <Icon id="block" size={1.6} white />
+            <span style="font-weight: 600;font-size: 0.85em;">Black</span>
         </Button>
         <Button id="clear_all_button" title="Clear all outputs [Esc]" on:click={() => clearAll(true)} style="padding: 0 20px;margin-inline-start: 10px;flex-direction: column;gap: 2px;border-bottom: 2px solid var(--secondary);">
             <Icon id="clear" size={1.6} white />
