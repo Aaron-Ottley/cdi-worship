@@ -338,6 +338,11 @@ export const styles: Writable<{ [key: string]: Styles }> = writable({}) // {}
 export const outputs: Writable<Outputs> = writable({}) // {default}
 export const outLocked: Writable<boolean> = writable(false) // false
 
+// EasyWorship-style two-step flow: first click previews a slide, "Go Live" (or clicking it again / Enter) sends it to the outputs
+export const previewMode: Writable<boolean> = writable(true)
+export const previewSlide: Writable<{ id: string; index: number } | null> = writable(null)
+export const goLiveRequest: Writable<number> = writable(0)
+
 // PROFILES
 export const profiles: Writable<Profiles> = writable({}) // {}
 

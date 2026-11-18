@@ -1,10 +1,11 @@
 <script type="ts">
     import { slide } from "svelte/transition"
-    import { activeEdit, activePage, activeProfile, activeProject, activeShow, cloudUsers, dictionary, drawSettings, drawTool, os, outputDisplay, outputs, paintCache, profiles, saved, settingsTab, shows } from "../../stores"
+    import { goLiveRequest, previewMode, previewSlide, activeEdit, activePage, activeProfile, activeProject, activeShow, cloudUsers, dictionary, drawSettings, drawTool, os, outputDisplay, outputs, paintCache, profiles, saved, settingsTab, shows } from "../../stores"
     import { getCloudUsers } from "../../utils/cloudSync"
     import { translateText } from "../../utils/language"
     import Icon from "../helpers/Icon.svelte"
     import { toggleOutputs } from "../helpers/output"
+    import { clearAll } from "../output/clear"
     import T from "../helpers/T.svelte"
     import Button from "../inputs/Button.svelte"
     import TopButton from "../inputs/TopButton.svelte"
@@ -100,7 +101,7 @@
             <div class="unsaved" />
         {/if}
         <!-- logo -->
-        <h1 style="align-self: center;width: 100%;padding: 0px 10px;text-align: center;font-size: 1.8em;">FreeShow</h1>
+        <h1 style="align-self: center;width: 100%;padding: 0px 10px;text-align: center;font-size: 1.8em;">CDI Worship</h1>
         <!-- <div class="logo">
             <img style="height: 35px;" src="./import-logos/freeshow.webp" alt="FreeShow-logo" draggable={false} />
             <h1 style="color: var(--text);font-size: 1.7em;">FreeShow</h1>
@@ -110,6 +111,18 @@
         <TopButton id="show" />
         <TopButton id="edit" disabled={editDisabled} />
         <TopButton id="stage" />
+        <!-- EasyWorship-style quick action: one big Clear button always in reach -->
+        <Button id="go_live_button" title="Send the previewed slide to the outputs [Enter]" on:click={() => goLiveRequest.update((n) => n + 1)} disabled={!$previewSlide || !$previewMode} style="padding: 0 22px;margin-inline-start: 12px;border-bottom: 2px solid var(--secondary);">
+            <Icon id="play" size={1.4} white />
+            <span style="margin-inline-start: 8px;font-weight: 600;">Go Live</span>
+        </Button>
+        <Button id="preview_mode_button" title="Preview then Go Live (like EasyWorship). Off = click sends slide live immediately" on:click={() => previewMode.update((v) => !v)} style="padding: 0 14px;{$previewMode ? 'border-bottom: 2px solid var(--secondary);' : ''}">
+            <span style="font-weight: 600;">Preview: {$previewMode ? "On" : "Off"}</span>
+        </Button>
+        <Button id="clear_all_button" title="Clear all outputs [Esc]" on:click={() => clearAll(true)} style="padding: 0 22px;margin-inline-start: 12px;border-bottom: 2px solid var(--secondary);">
+            <Icon id="clear" size={1.4} white />
+            <span style="margin-inline-start: 8px;font-weight: 600;">Clear</span>
+        </Button>
     </span>
     <span style="width: var(--navigation-width);justify-content: flex-end;">
         <TopButton id="draw" red={$drawTool === "fill" || ($drawTool === "zoom" && $drawSettings.zoom?.size !== 100) || !!($drawTool === "paint" && $paintCache?.length)} hideLabel />

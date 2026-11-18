@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onDestroy, onMount } from "svelte"
-    import { activeEdit, activeFocus, activePage, activePopup, alertMessage, cachedShowsData, categories, focusMode, lessonsLoaded, notFound, outLocked, outputs, outputSlideCache, showsCache, slidesOptions, special, templates } from "../../stores"
+    import { activeEdit, activeFocus, activePage, activePopup, alertMessage, cachedShowsData, categories, focusMode, goLiveRequest, lessonsLoaded, notFound, outLocked, previewMode, previewSlide, outputs, outputSlideCache, showsCache, slidesOptions, special, templates } from "../../stores"
     import { hasNewerUpdate, wait } from "../../utils/common"
     import { getAccess } from "../../utils/profile"
     import { videoExtensions } from "../../values/extensions"
@@ -84,7 +84,26 @@
 
     let nextScrollTimeout: NodeJS.Timeout | null = null
     let disableAutoScroll = false
+    // Preview mode: first click only selects the slide for preview; a second click, Enter or the toolbar Go Live button sends it live
     function slideClick(e: any, index: number) {
+        if ($outLocked || e.ctrlKey || e.metaKey || e.shiftKey) return
+        if ($previewMode && !$focusMode) {
+            const alreadyPreviewed = $previewSlide?.id === showId && $previewSlide?.index === index
+            if (!alreadyPreviewed) {
+                previewSlide.set({ id: showId, index })
+                return
+            }
+        }
+        sendLive(e, index)
+    }
+
+    let lastGoLive = 0
+    $: if ($goLiveRequest !== lastGoLive) {
+        lastGoLive = $goLiveRequest
+        if ($previewSlide && $previewSlide.id === showId) sendLive({}, $previewSlide.index)
+    }
+
+    function sendLive(e: any, index: number) {
         // TODO: duplicate function of "preview:126 - updateOut"
         if ($outLocked || e.ctrlKey || e.metaKey || e.shiftKey) return
 
@@ -238,6 +257,8 @@
     let altTemp = false
     let altKeyPressed = false
     function keydown(e: KeyboardEvent) {
+        if (e.key === "Enter" && $previewMode && $previewSlide?.id === showId && !(e.target as HTMLElement)?.closest?.("input, textarea, [contenteditable]")) goLiveRequest.update((n) => n + 1)
+
         if (!e.altKey && altTimeout) clearTimeout(altTimeout)
 
         if (e.altKey) {
@@ -491,7 +512,7 @@
                                 {@const currentSlide = currentShow?.slides?.[slide.id]}
                                 {#if hasMounted && (loaded || i < lazyLoader)}
                                     {#if currentSlide && (mode === "grid" || mode === "groups" || !slide.disabled) && (mode !== "groups" || currentSlide.group !== null || activeSlides[i] !== undefined)}
-                                        <Slide {showId} slide={currentSlide} show={currentShow} {layoutSlides} layoutSlide={slide} index={i} color={slide.color} output={activeSlides[i]} active={activeSlides[i] !== undefined} {endIndex} list={!gridMode} columns={$slidesOptions.columns} icons {altKeyPressed} disableThumbnails={isLessons && !loaded} centerPreview on:click={(e) => slideClick(e, i)} />
+                                        <Slide {showId} slide={currentSlide} show={currentShow} {layoutSlides} layoutSlide={slide} index={i} color={slide.color} output={activeSlides[i]} active={activeSlides[i] !== undefined || ($previewMode && $previewSlide?.id === showId && $previewSlide?.index === i)} {endIndex} list={!gridMode} columns={$slidesOptions.columns} icons {altKeyPressed} disableThumbnails={isLessons && !loaded} centerPreview on:click={(e) => slideClick(e, i)} />
                                     {/if}
                                 {:else}
                                     <SkeletonSlide slide={currentSlide} index={i} color={slide.color} columns={$slidesOptions.columns} active={activeSlides[i] !== undefined} on:click={(e) => slideClick(e, i)} />

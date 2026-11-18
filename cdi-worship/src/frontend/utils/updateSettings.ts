@@ -245,7 +245,8 @@ const updateList: { [key in SaveListSettings | SaveListSyncedSettings]: any } = 
     alertUpdates: (v: any) => {
         alertUpdates.set(v !== false)
         // make sure "special" is set before checking
-        setTimeout(() => checkForUpdates(get(version)), 50)
+        // CDI Worship ships its own builds; never point operators at upstream FreeShow releases
+        // setTimeout(() => checkForUpdates(get(version)), 50)
     },
     autoOutput: (v: any) => autoOutput.set(v),
     maxConnections: (v: any) => maxConnections.set(v),
