@@ -1,0 +1,26 @@
+# WHY: builds the Windows installer (.exe) on GitHub's Windows machines, so no Windows PC is needed to produce it.
+name: Build Windows installer
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: cdi-worship
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cdi-worship/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npx electron-builder --config config/building/electron-builder.yaml --win --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CDI-Worship-Windows
+          path: cdi-worship/dist/*.exe

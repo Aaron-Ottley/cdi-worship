@@ -22,15 +22,22 @@ extraResources:
 # windows
 
 win:
-    target: NSIS
+    target:
+        - target: nsis
+          arch:
+              - x64
     icon: build/public/icon.png
     asarUnpack:
         - "**/node_modules/macadam/**/*.node"
-    azureSignOptions:
-        publisherName: Live Church Solutions
-        endpoint: https://wus2.codesigning.azure.net/
-        certificateProfileName: FreeShow
-        codeSigningAccountName: FreeShow
+
+# Plain installer: user picks the folder, gets a desktop + Start menu shortcut. Unsigned, so SmartScreen warns once.
+nsis:
+    oneClick: false
+    perMachine: false
+    allowToChangeInstallationDirectory: true
+    createDesktopShortcut: true
+    createStartMenuShortcut: true
+    shortcutName: CDI Worship
 
 # linux
 
