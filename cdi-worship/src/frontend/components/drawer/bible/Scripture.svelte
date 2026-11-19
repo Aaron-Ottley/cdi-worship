@@ -778,6 +778,29 @@
             return
         }
 
+        // CDI: plain arrow keys step verses and Space shows the selection (SongShow-style), unless typing in a field
+        const typing = (e.target as HTMLElement)?.closest?.("input, textarea, [contenteditable='true']")
+        if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && $activeEdit.items.length === 0 && activeReference.book) {
+            if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+                e.preventDefault()
+                e.stopImmediatePropagation()
+                _moveSelection(false)
+                return
+            }
+            if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+                e.preventDefault()
+                e.stopImmediatePropagation()
+                _moveSelection(true)
+                return
+            }
+            if (e.key === " ") {
+                e.preventDefault()
+                e.stopImmediatePropagation()
+                playScripture()
+                return
+            }
+        }
+
         if (!e.ctrlKey && !e.metaKey) return
 
         // Ctrl+N Converts to show (shortcuts.ts)
@@ -921,7 +944,7 @@
     }
 </script>
 
-<svelte:window on:keydown={keydown} on:mouseup={mouseup} />
+<svelte:window on:keydown|capture={keydown} on:mouseup={mouseup} />
 
 <div class="scroll" style="flex: 1;overflow-y: auto;">
     <div class="main scripture">

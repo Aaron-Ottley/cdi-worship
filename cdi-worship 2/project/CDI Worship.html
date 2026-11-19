@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=1440"/>
+  <title>CDI Worship — Design</title>
+  <link rel="stylesheet" href="styles.css"/>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+  <script src="data.js"></script>
+
+  <script type="text/babel" src="design-canvas.jsx"></script>
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+  <script type="text/babel" src="icons.jsx"></script>
+  <script type="text/babel" src="audience.jsx"></script>
+  <script type="text/babel" src="app.jsx"></script>
+  <script type="text/babel" src="extras.jsx"></script>
+
+  <style>
+    html, body, #root { height: 100%; }
+    body { background: #ECECEF; }
+    .app-frame { width: 100%; height: 100%; background: var(--bg); }
+  </style>
+</head>
+<body>
+  <template id="__bundler_thumbnail" data-bg-color="#1E2470">
+    <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+      <rect width="1200" height="800" fill="#1E2470"/>
+      <g transform="translate(540 280)">
+        <path d="M60 240c84 0 130-54 130-114 0-52-32-78-52-108-20-28-28-52-24-88-34 14-54 46-58 80-28-12-44-38-44-70C-2 -8 -50 36 -50 112-50 184 4 240 60 240Z" fill="url(#g)"/>
+        <defs>
+          <linearGradient id="g" x1="-50" y1="240" x2="190" y2="-22" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#F97316"/>
+            <stop offset="1" stop-color="#DC2626"/>
+          </linearGradient>
+        </defs>
+      </g>
+      <text x="600" y="640" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="44" letter-spacing="14" text-anchor="middle" fill="white">CDI WORSHIP</text>
+    </svg>
+  </template>
+
+  <div id="root"></div>
+
+  <script type="text/babel" data-presets="env,react">
+    const TWEAKS_DEFAULTS = /*EDITMODE-BEGIN*/{
+      "mode": "live",
+      "audienceBg": "none"
+    }/*EDITMODE-END*/;
+
+    function CanvasRoot() {
+      const [tweaks, setTweak] = useTweaks(TWEAKS_DEFAULTS);
+
+      return (
+        <>
+          <DesignCanvas>
+            <DCSection id="operator" title="Operator window — 3 columns: rail · workspace · live preview">
+
+              <DCArtboard id="setlist" label="01 · Setlist Builder (default)" width={1440} height={900}>
+                <div className="app-frame"><CDIApp initialScreen="setlist" initialMode={tweaks.mode}/></div>
+              </DCArtboard>
+
+              <DCArtboard id="songs" label="02 · Song Library" width={1440} height={900}>
+                <div className="app-frame"><CDIApp initialScreen="songs" initialMode={tweaks.mode}/></div>
+              </DCArtboard>
+
+              <DCArtboard id="scripture" label="03 · Scripture Picker" width={1440} height={900}>
+                <div className="app-frame"><CDIApp initialScreen="scripture" initialMode={tweaks.mode}/></div>
+              </DCArtboard>
+
+              <DCArtboard id="sermon" label="04 · Sermon Slide Editor" width={1440} height={900}>
+                <div className="app-frame"><CDIApp initialScreen="sermon" initialMode={tweaks.mode}/></div>
+              </DCArtboard>
+
+              <DCArtboard id="announce" label="05 · Announcement Editor" width={1440} height={900}>
+                <div className="app-frame"><CDIApp initialScreen="announce" initialMode={tweaks.mode}/></div>
+              </DCArtboard>
+
+              <DCArtboard id="media" label="06 · Media Library" width={1440} height={900}>
+                <div className="app-frame"><CDIApp initialScreen="media" initialMode={tweaks.mode}/></div>
+              </DCArtboard>
+
+              <DCArtboard id="settings" label="07 · Settings" width={1440} height={900}>
+                <div className="app-frame"><CDIApp initialScreen="settings" initialMode={tweaks.mode}/></div>
+              </DCArtboard>
+
+              <DCArtboard id="live" label="08 · Live Mode (compact rail, larger preview)" width={1440} height={900}>
+                <div className="app-frame"><CDIApp initialScreen="setlist" initialMode="live"/></div>
+              </DCArtboard>
+
+              <DCArtboard id="cmdk" label="09 · Command Palette (⌘K overlay)" width={1440} height={900}>
+                <div className="app-frame"><CDIApp initialScreen="setlist" initialMode={tweaks.mode} overlay={<CommandPalette query="way"/>}/></div>
+              </DCArtboard>
+
+            </DCSection>
+
+            <DCSection id="empty" title="Empty / first-run states">
+              <DCArtboard id="empty-setlist" label="e1 · Setlist (no service planned)" width={1440} height={900}>
+                <div className="app-frame"><CDIApp emptyState="setlist" initialMode="build"/></div>
+              </DCArtboard>
+              <DCArtboard id="empty-songs" label="e2 · Song Library (no songs imported)" width={1440} height={900}>
+                <div className="app-frame"><CDIApp initialScreen="songs" emptyState="songs" initialMode="build"/></div>
+              </DCArtboard>
+              <DCArtboard id="empty-media" label="e3 · Media Library (no files)" width={1440} height={900}>
+                <div className="app-frame"><CDIApp initialScreen="media" emptyState="media" initialMode="build"/></div>
+              </DCArtboard>
+            </DCSection>
+
+            <DCSection id="stage" title="Stage display — confidence monitor for the worship leader (1280×720)">
+              <DCArtboard id="stage-default" label="s1 · Stage display (default)" width={1280} height={720}>
+                <div className="app-frame" style={{background:"#050609"}}><StageDisplay/></div>
+              </DCArtboard>
+              <DCArtboard id="stage-msg" label="s2 · Stage display + booth message" width={1280} height={720}>
+                <div className="app-frame" style={{background:"#050609"}}><StageDisplay message={{from: "BOOTH", text: "Wrap on next chorus — pastor coming up"}}/></div>
+              </DCArtboard>
+            </DCSection>
+
+            <DCSection id="audience" title="Audience output window — four states (1280×720)">
+              <DCArtboard id="aud-blank" label="a · Blank" width={1280} height={720}>
+                <AudienceWindow state="blank" title="AUDIENCE · BLANK"/>
+              </DCArtboard>
+              <DCArtboard id="aud-logo" label="b · Logo hold" width={1280} height={720}>
+                <AudienceWindow state="logo" title="AUDIENCE · LOGO HOLD"/>
+              </DCArtboard>
+              <DCArtboard id="aud-lyric" label="c · Live lyric" width={1280} height={720}>
+                <AudienceWindow state="lyric" bg={tweaks.audienceBg === "none" ? "warm" : tweaks.audienceBg} title="AUDIENCE · LYRIC"/>
+              </DCArtboard>
+              <DCArtboard id="aud-scripture" label="d · Live scripture" width={1280} height={720}>
+                <AudienceWindow state="scripture" bg={tweaks.audienceBg === "none" ? "cool" : tweaks.audienceBg} title="AUDIENCE · SCRIPTURE"/>
+              </DCArtboard>
+            </DCSection>
+          </DesignCanvas>
+
+          <TweaksPanel title="Tweaks">
+            <TweakSection label="Operator mode">
+              <TweakRadio
+                label="Build / Live"
+                value={tweaks.mode}
+                onChange={(v) => setTweak("mode", v)}
+                options={[{ value: "build", label: "Build" }, { value: "live", label: "Live" }]}
+              />
+            </TweakSection>
+            <TweakSection label="Audience background">
+              <TweakRadio
+                label="Background"
+                value={tweaks.audienceBg}
+                onChange={(v) => setTweak("audienceBg", v)}
+                options={[
+                  { value: "none", label: "None" },
+                  { value: "warm", label: "Warm" },
+                  { value: "cool", label: "Cool" },
+                  { value: "neutral", label: "Neutral" },
+                ]}
+              />
+            </TweakSection>
+          </TweaksPanel>
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<CanvasRoot/>);
+  </script>
+</body>
+</html>

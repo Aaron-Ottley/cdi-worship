@@ -1,0 +1,82 @@
+id: org.quelea.Quelea
+
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+
+sdk: org.freedesktop.Sdk
+
+command: quelea
+
+finish-args:
+  # X11
+  - --socket=x11
+  - --share=ipc
+  # GPU acceleration if needed
+  - --device=dri
+  # Audio
+  - --socket=pulseaudio
+  # Needs to talk to the network:
+  - --share=network
+  # Needs to save files locally
+  - --filesystem=home
+  # Environment variables for running Java apps
+  - --env=PATH=/app/jre/bin:/app/bin:/usr/bin
+  - --env=JAVA_HOME=/app/jre
+
+modules:
+  - name: openjdk-jre25
+    buildsystem: simple
+    build-commands:
+      - cp -a . /app/jre
+    sources:
+      - type: archive
+        url: https://cdn.azul.com/zulu/bin/zulu25.28.85-ca-fx-jre25.0.0-linux_x64.tar.gz
+        sha256: 1d00a4fd4815ce29b1d61863ae0905630242275afcbc7a4f0ba35bb0ba6da294
+        strip-components: 1
+        only-arches:
+          - x86_64
+
+      - type: archive
+        url: https://cdn.azul.com/zulu/bin/zulu25.28.85-ca-fx-jre25.0.0-linux_aarch64.tar.gz
+        sha256: 24409f182876f368459488ee2e9ae6d3536a374de981c2817a19874d4420d605
+        strip-components: 1
+        only-arches:
+          - aarch64
+
+  - name: quelea
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 -t /app/bin quelea
+      - install -Dm644 org.quelea.Quelea.desktop /app/share/applications/org.quelea.Quelea.desktop
+      - install -Dm644 icons/logo512.png /app/share/icons/hicolor/512x512/apps/org.quelea.Quelea.png
+      - install -Dm644 org.quelea.Quelea.metainfo.xml /app/share/metainfo/org.quelea.Quelea.metainfo.xml
+      - cp -a ./ /app/
+    sources:
+      - type: archive
+        path: ../Quelea/dist/standalone/quelea-CI-UNSTABLE-java-app.tar.gz
+        strip-components: 1
+
+      - type: file
+        path: org.quelea.Quelea.desktop
+
+      - type: file
+        path: org.quelea.Quelea.metainfo.xml
+        
+      - type: script
+        dest-filename: quelea
+        commands:
+          - cd /app
+          - java
+            --add-opens java.base/java.nio=ALL-UNNAMED 
+            --add-opens java.base/java.lang=ALL-UNNAMED
+            --add-exports=javafx.graphics/com.sun.javafx.scene.traversal=ALL-UNNAMED 
+            --add-exports=javafx.graphics/com.sun.javafx.scene=ALL-UNNAMED 
+            --add-exports=javafx.graphics/com.sun.javafx.css=ALL-UNNAMED 
+            --add-exports=javafx.base/com.sun.javafx.runtime=ALL-UNNAMED 
+            --add-exports=javafx.base/com.sun.javafx.event=ALL-UNNAMED 
+            --add-opens javafx.controls/javafx.scene.control=ALL-UNNAMED 
+            -Djdk.gtk.verbose=true 
+            -DVLCJ_INITX=no 
+            -Dfile.encoding=UTF-8 
+            -Dprism.dirtyopts=false
+            -jar Quelea.jar

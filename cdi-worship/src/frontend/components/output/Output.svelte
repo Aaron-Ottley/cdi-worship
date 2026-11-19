@@ -397,9 +397,7 @@
     {#if currentOutput?.screenMode === "black" || currentOutput?.screenMode === "logo"}
         <div class="screenCover" style="position: absolute;inset: 0;z-index: 200;background: #000;display: flex;flex-direction: column;align-items: center;justify-content: center;color: #fff;">
             {#if currentOutput.screenMode === "logo"}
-                <div style="font-size: 150px;font-weight: 800;letter-spacing: 8px;line-height: 1;">CHAMPION</div>
-                <div style="font-size: 150px;font-weight: 800;letter-spacing: 8px;line-height: 1;color: #F97316;">DYNAMICS</div>
-                <div style="font-size: 44px;letter-spacing: 10px;margin-top: 30px;opacity: 0.8;">INTERNATIONAL MINISTRIES</div>
+                <img src="./cdi-logo.png" alt="Champion Dynamics International Ministries" style="max-width: 70%;max-height: 70%;object-fit: contain;" />
             {/if}
         </div>
     {/if}
