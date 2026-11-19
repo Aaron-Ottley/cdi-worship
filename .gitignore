@@ -12,3 +12,11 @@ cdi-worship/node_modules/
 cdi-worship/out/
 cdi-worship/dist/
 cdi-worship/release/
+
+# Upstream reference copies (kept locally, not part of the product repo)
+FreeShow-main/
+Quelea-master/
+OpenLP-3.1.7/
+"OpenLP-3.1.7*
+*.zip
+cdi-worship 2/
