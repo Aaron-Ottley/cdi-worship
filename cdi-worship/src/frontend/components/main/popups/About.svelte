@@ -22,13 +22,13 @@
 
 <div style="text-align: center;">
     <div class="logo">
-        <img style="height: 35px;" src="./import-logos/freeshow.webp" alt="FreeShow-logo" draggable={false} />
-        <h1 style="color: var(--text);font-size: 1.7em;">FreeShow</h1>
+        <img style="height: 35px;" src="./cdi-logo.png" alt="CDI logo" draggable={false} />
+        <h1 style="color: var(--text);font-size: 1.7em;">CDI Worship</h1>
     </div>
 
     <p style="font-size: 0.8em;margin-top: 2px;">
         <span style="opacity: 0.8;">v{$version} -</span>
-        <Link url={"https://freeshow.app/?v" + $version}>
+        <Link url={"https://github.com/Aaron-Ottley/cdi-worship"}>
             <T id="about.check_updates" />
         </Link>
     </p>

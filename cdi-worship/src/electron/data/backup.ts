@@ -146,7 +146,7 @@ export function restoreFiles(data?: { path: string }) {
         files = readFolder(data.path).map((name) => path.join(data.path, name))
     } else {
         const initialPath = getDataFolderPath("backups")
-        files = selectFilesDialog("", { name: "FreeShow Backup Files", extensions: ["json"] }, true, initialPath)
+        files = selectFilesDialog("", { name: "CDI Worship Backup Files", extensions: ["json"] }, true, initialPath)
     }
 
     if (!files?.length) return sendToMain(ToMain.RESTORE2, { finished: false })

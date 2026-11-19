@@ -54,7 +54,7 @@ export class NdiSender {
     }
 
     static initNameNDI(name?: string, outputName?: string) {
-        return name || `FreeShow NDI${outputName ? ` - ${outputName}` : ""}`
+        return name || `CDI Worship NDI${outputName ? ` - ${outputName}` : ""}`
     }
 
     static async createSenderNDI(id: string, name = "", groups?: string) {

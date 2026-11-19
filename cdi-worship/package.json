@@ -1,5 +1,5 @@
 {
-    "name": "freeshow",
+    "name": "cdi-worship",
     "version": "1.6.0",
     "private": true,
     "main": "build/electron/index.js",
