@@ -15,6 +15,23 @@ export function callClose(e: Electron.Event) {
     e.preventDefault()
 
     sendMain(Main.CLOSE, false)
+
+    // WHY: the red X only asks the interface to close. If the interface is blank, crashed or frozen it never
+    // answers, so the window can't be closed. Check it is alive; if not, quit anyway so nobody has to force-quit.
+    if (!mainWindow || mainWindow.isDestroyed()) {
+        exitApp()
+        return
+    }
+    const alive = Promise.race([
+        mainWindow.webContents.executeJavaScript("true").then(() => true),
+        new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 2500))
+    ]).catch(() => false)
+    alive.then((ok) => {
+        if (!ok) {
+            console.warn("Interface not responding, closing anyway")
+            exitApp()
+        }
+    })
 }
 
 export function saveAndClose() {
