@@ -4,7 +4,7 @@
         <meta charset="UTF-8" />
         <meta http-equiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>FreeShow - Loading</title>
+        <title>CDI Worship - Loading</title>
 
         <link rel="stylesheet" href="global.css" />
 
@@ -17,7 +17,7 @@
             main {
                 /* background-color: var(--primary); */
                 background-color: #28276d;
-                background: linear-gradient(140deg, #28276d 20%, #150f30);
+                background: #0a0a0a;
                 width: 100%;
                 height: 100%;
                 border-radius: var(--radius);
@@ -45,6 +45,19 @@
 
                 border-bottom-left-radius: var(--radius);
                 border-top-right-radius: var(--radius);
+            }
+
+            img.cdi {
+                position: static;
+                width: 62%;
+                height: auto;
+                object-fit: contain;
+                border-radius: 0;
+            }
+
+            .cdi-text {
+                position: static;
+                width: auto;
             }
 
             .text {
@@ -128,11 +141,10 @@
         </div>
 
         <main>
-            <img src="./assets/startup.webp" alt="Loading..." draggable="false" />
+            <img class="cdi" src="./cdi-logo.png" alt="Champion Dynamics" draggable="false" />
 
-            <div class="text">
-                <h1>FreeShow</h1>
-                <p class="v">v<span class="version">0.0.0</span></p>
+            <div class="text cdi-text">
+                <p class="v">CDI Worship v<span class="version">0.0.0</span></p>
             </div>
         </main>
 

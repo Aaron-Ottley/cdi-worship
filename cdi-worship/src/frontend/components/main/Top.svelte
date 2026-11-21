@@ -111,7 +111,7 @@
             <div class="unsaved" />
         {/if}
         <!-- logo -->
-        <h1 style="align-self: center;width: 100%;padding: 0px 10px;text-align: center;font-size: 1.8em;">CDI Worship</h1>
+        <img src="./cdi-logo.png" alt="Champion Dynamics" draggable="false" style="align-self: center;width: 100%;max-height: 38px;padding: 0px 14px;object-fit: contain;" />
         <!-- <div class="logo">
             <img style="height: 35px;" src="./cdi-logo.png" alt="CDI logo" draggable={false} />
             <h1 style="color: var(--text);font-size: 1.7em;">CDI Worship</h1>

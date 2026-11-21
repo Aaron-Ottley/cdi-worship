@@ -45,7 +45,7 @@
 </script>
 
 <div class="profiles" style="top: {isWindows ? '25px' : '0'};height: {isWindows ? 'calc(100% - 25px)' : '100%'};">
-    <h1>CDI Worship</h1>
+    <img class="cdiLogo" src="./cdi-logo.png" alt="Champion Dynamics" draggable="false" style="width: 460px;max-width: 80%;height: auto;margin-bottom: 10px;" />
     <p style="opacity: 0.8;margin-bottom: 20px;"><T id="profile.choose_profile" /></p>
 
     <div class="flex">
