@@ -282,6 +282,7 @@ export const stageShows: Writable<StageLayouts> = writable({}) // {default}
 export const scriptures: Writable<{ [key: string]: BibleCategories }> = writable({}) // {default}
 export const scripturesCache: Writable<{ [key: string]: Bible }> = writable({}) // {}
 export const scriptureSettings: Writable<any> = writable({
+    enterSwapped: true, // CDI: Enter in the search box goes live
     template: "scripture",
     versesPerSlide: 3,
     verseNumbers: true,
@@ -318,7 +319,7 @@ export const language: Writable<string> = writable("en") // get locale
 export const autosave: Writable<string> = writable("15min") // "15min"
 export const timeFormat: Writable<string> = writable("24") // "24"
 export const alertUpdates: Writable<boolean> = writable(true) // true
-export const autoOutput: Writable<boolean> = writable(false) // false
+export const autoOutput: Writable<boolean> = writable(true) // CDI: on by default
 export const labelsDisabled: Writable<boolean> = writable(false) // false
 export const groupNumbers: Writable<boolean> = writable(true) // true
 export const fullColors: Writable<boolean> = writable(false) // false

@@ -248,7 +248,7 @@ const updateList: { [key in SaveListSettings | SaveListSyncedSettings]: any } = 
         // CDI Worship ships its own builds; never point operators at upstream FreeShow releases
         // setTimeout(() => checkForUpdates(get(version)), 50)
     },
-    autoOutput: (v: any) => autoOutput.set(v),
+    autoOutput: () => autoOutput.set(true), // CDI: always start the audience output on the extended display
     maxConnections: (v: any) => maxConnections.set(v),
     ports: (v: any) => ports.set(v),
     disabledServers: (v: any) => disabledServers.set(v),

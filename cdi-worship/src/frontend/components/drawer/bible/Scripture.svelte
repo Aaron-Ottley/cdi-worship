@@ -761,7 +761,8 @@
 
             // Ctrl+Enter to play
             if (e.target?.closest(".edit")) return
-            if (e.ctrlKey || e.metaKey) playScripture()
+            // CDI: plain Enter shows the selected verse (EasyWorship/SongShow habit)
+            playScripture()
             return
         }
 
@@ -793,7 +794,7 @@
                 _moveSelection(true)
                 return
             }
-            if (e.key === " ") {
+            if (e.key === " " || e.key === "Enter") {
                 e.preventDefault()
                 e.stopImmediatePropagation()
                 playScripture()

@@ -52,6 +52,7 @@
     // layers
     let layers: string[] = []
     let out: OutData = {}
+    $: isIdle = !out?.slide && !out?.background && !(out?.overlays?.length)
     let slide: OutSlide | null = null
     let background: OutBackground | null = null
     let clonedOverlays: TOverlays | null = null
@@ -393,11 +394,12 @@
     {#if zoomActive}
         <Draw />
     {/if}
-    <!-- Black / Logo screen (toolbar buttons): covers everything the audience sees on this output -->
-    {#if currentOutput?.screenMode === "black" || currentOutput?.screenMode === "logo"}
-        <div class="screenCover" style="position: absolute;inset: 0;z-index: 200;background: #000;display: flex;flex-direction: column;align-items: center;justify-content: center;color: #fff;">
-            {#if currentOutput.screenMode === "logo"}
-                <img src="./cdi-logo.png" alt="Champion Dynamics International Ministries" style="max-width: 70%;max-height: 70%;object-fit: contain;" />
+    <!-- Black / Logo screen (toolbar buttons) and the idle screen: covers everything the audience sees on this output.
+         WHY idle: when nothing is live (startup, after Clear) the audience should see the church logo, never a blank screen. -->
+    {#if currentOutput?.screenMode === "black" || currentOutput?.screenMode === "logo" || isIdle}
+        <div class="screenCover" style="position: absolute;inset: 0;z-index: 200;background: {currentOutput?.screenMode === 'black' ? '#000' : 'linear-gradient(180deg, #1c1c1c 0%, #050505 100%)'};display: flex;flex-direction: column;align-items: center;justify-content: center;color: #fff;">
+            {#if currentOutput?.screenMode !== "black"}
+                <img src="./cdi-logo.png" alt="Champion Dynamics International Ministries" style="max-width: 62%;max-height: 62%;object-fit: contain;" />
             {/if}
         </div>
     {/if}
