@@ -15,6 +15,7 @@
     import FloatingInputs from "../../input/FloatingInputs.svelte"
     import InputRow from "../../input/InputRow.svelte"
     import MaterialButton from "../../inputs/MaterialButton.svelte"
+    import StrongsView from "./StrongsView.svelte"
     import MaterialCheckbox from "../../inputs/MaterialCheckbox.svelte"
     import MaterialNumberInput from "../../inputs/MaterialNumberInput.svelte"
     import TextInput from "../../inputs/TextInput.svelte"
@@ -415,6 +416,7 @@
     /// HISTORY ///
 
     let historyOpened = false
+    let strongsOpen = false // CDI: Strong's view of the current verse(s)
     $: currentHistory = clone($scriptureHistory.filter((a) => a.id === previewBibleId)).reverse()
 
     /// AUTOSCROLL ///
@@ -975,6 +977,8 @@
                     <T id="empty.search" />
                 </Center>
             {/if}
+        {:else if strongsOpen}
+            <StrongsView book={activeReference.book} chapter={activeReference.chapters[0]} verses={activeReference.verses[0] || []} />
         {:else if historyOpened}
             {#if currentHistory.length}
                 <div class="verses verseList">
@@ -1183,6 +1187,10 @@
         </MaterialButton>
 
         <div class="divider" />
+
+        <MaterialButton isActive={strongsOpen} on:click={() => (strongsOpen = !strongsOpen)} title="Strong's: original-language words, numbers and definitions for this verse">
+            <span style="font-weight: bold;padding: 0 8px;">Strong's</span>
+        </MaterialButton>
 
         <MaterialButton disabled={historyOpened} on:click={() => scriptureMode.set($scriptureMode === "list" ? "grid" : "list")} title="show.{[$scriptureMode === 'grid' ? 'grid' : 'list']}">
             <Icon size={1.3} id={$scriptureMode === "grid" ? "grid" : "list"} white />
