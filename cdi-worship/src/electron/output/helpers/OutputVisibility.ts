@@ -57,7 +57,16 @@ export class OutputVisibility {
 
     static getSecondDisplay(bounds: Rectangle) {
         const displays = screen.getAllDisplays()
-        if (displays.length !== 2) return bounds
+        if (displays.length < 2) return bounds
+
+        // CDI: with 3+ displays (operator monitor + TV wall + side TV) pick the biggest display the operator window is NOT on.
+        // WHY: the original logic only handled exactly two displays, so the wall was never chosen automatically.
+        if (displays.length > 2) {
+            const free = displays.filter((d) => this.amountCovered(d.bounds, mainWindow!.getBounds()) <= 0.5)
+            if (!free.length) return bounds
+            free.sort((x, y) => y.bounds.width * y.bounds.height - x.bounds.width * x.bounds.height)
+            return free[0].bounds
+        }
 
         const mainWindowBounds = mainWindow!.getBounds()
         const amountCoveredByWindow = this.amountCovered(displays[1].bounds, mainWindowBounds)
