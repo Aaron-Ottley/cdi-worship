@@ -1,0 +1,66 @@
+# WHY: one tag (for example v1.0.0) builds the Windows installer and the Mac installer on GitHub's machines
+# and publishes both on the repository's Releases page, so nobody needs a build machine or a command line.
+name: Build and release
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-2022 # windows-latest ships a Visual Studio version the native NDI module cannot find
+    defaults:
+      run:
+        working-directory: cdi-worship
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cdi-worship/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npx electron-builder --config config/building/electron-builder.yaml --win --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: cdi-worship/dist/*.exe
+  mac:
+    runs-on: macos-14 # Apple Silicon
+    defaults:
+      run:
+        working-directory: cdi-worship
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cdi-worship/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npx electron-builder --config config/building/electron-builder.yaml --mac dmg --arm64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: cdi-worship/dist/*.dmg
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: assets
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: assets/*
+          generate_release_notes: false
+          body: |
+            ## Install CDI Worship
+            **Windows:** download the `.exe`, double-click it, click through the installer. Windows may show "Windows protected your PC": click **More info**, then **Run anyway** (the app is not code-signed yet).
+            **Mac (Apple Silicon):** download the `.dmg`, drag CDI Worship to Applications, then right-click the app and choose **Open** the first time.
+            Bibles load online, so the PC needs internet the first time you pick a version.
