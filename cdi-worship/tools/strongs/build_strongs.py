@@ -86,12 +86,16 @@ def build_greek(tagnt_files, out_dir: Path, lexicon: dict, wanted: set):
     books = collections.OrderedDict()
     for f in tagnt_files:
         for line in Path(f).read_text(encoding="utf-8").splitlines():
-            m = re.match(r"^(\w+)\.(\d+)\.(\d+)#(\d+)=(\S+)\t", line)
+            m = re.match(r"^(\w+)\.(\d+)\.(\d+)([\[({][^\])}]*[\])}])?#(\d+)=(\S+)\t", line)
             if not m:
                 continue
-            book, ch, vs, _pos, wtype = m.groups()
-            if "K" not in wtype.upper():  # keep words found in the Traditional (KJV-style) text only
-                continue
+            book, ch, vs, alt, _pos, wtype = m.groups()
+            # [x.y] = the KJV verse number when it differs from the Greek editions (e.g. Php 1:16/17 swap); use the KJV number
+            if alt and alt.startswith("["):
+                am = re.match(r"\[(\d+)\.(\d+)\]", alt)
+                if am:
+                    ch, vs = am.group(1), am.group(2)
+            kjv_style = "K" in wtype.upper()  # Traditional (KJV-style) text preferred; others only as a per-verse fallback
             cols = line.split("\t")
             if len(cols) < 5:
                 continue
@@ -106,22 +110,115 @@ def build_greek(tagnt_files, out_dir: Path, lexicon: dict, wanted: set):
             morph = decode_greek_morph(sm.group(2))
             wanted.add(num)
             books.setdefault(book, collections.OrderedDict()).setdefault(f"{int(ch)}:{int(vs)}", []).append(
-                [english, surface, translit, morph, num])
+                (kjv_style, [english, surface, translit, morph, num]))
+    write_books(books, out_dir)
+
+
+def write_books(books, out_dir: Path):
+    """Prefer KJV-style / read-text words; if a verse has none (text differs between editions), use whatever words exist."""
     for book, verses in books.items():
-        (out_dir / f"{book}.json").write_text(json.dumps(verses, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-        print("wrote", book, len(verses), "verses")
+        clean = collections.OrderedDict()
+        for ref, words in verses.items():
+            preferred = [w for ok, w in words if ok] or [w for _ok, w in words]
+            clean[ref] = preferred
+        (out_dir / f"{book}.json").write_text(json.dumps(clean, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        print("wrote", book, len(clean), "verses")
+
+
+H_NOUN = {"c": "Common", "p": "Proper", "g": "Gentilic"}
+H_STEM = {"q": "Qal", "N": "Niphal", "p": "Piel", "P": "Pual", "h": "Hiphil", "H": "Hophal", "t": "Hithpael", "o": "Polel", "O": "Polal",
+          "r": "Hithpolel", "m": "Poel", "M": "Poal", "k": "Palel", "K": "Pulal", "Q": "Qal Passive", "l": "Pilpel", "L": "Polpal",
+          "f": "Hithpalpel", "D": "Nithpael", "j": "Pealal", "i": "Pilel", "u": "Hothpaal", "c": "Tiphil", "v": "Hishtaphel",
+          "w": "Nithpalel", "y": "Nithpoel", "z": "Hithpoel"}
+H_ASPECT = {"p": "Perfect", "q": "Sequential Perfect", "i": "Imperfect", "w": "Sequential Imperfect", "h": "Cohortative", "j": "Jussive",
+            "v": "Imperative", "r": "Participle Active", "s": "Participle Passive", "a": "Infinitive Absolute", "c": "Infinitive Construct"}
+H_GENDER = {"m": "Masculine", "f": "Feminine", "b": "Both", "c": "Common"}
+H_NUMBER = {"s": "Singular", "p": "Plural", "d": "Dual"}
+H_PERSON = {"1": "1st Person", "2": "2nd Person", "3": "3rd Person"}
+H_PARTICLE = {"a": "Affirmation", "d": "Definite Article", "e": "Exhortation", "i": "Interrogative", "j": "Interjection",
+              "m": "Demonstrative", "n": "Negative", "o": "Object Marker", "r": "Relative", "c": "Conditional"}
+
+
+def decode_hebrew_segment(seg: str) -> str:
+    """One morpheme code like 'Ncfsa' / 'Vqp3ms' / 'HR' -> readable label; unknown shapes fall back to the raw code."""
+    seg = seg.lstrip("H") if seg.startswith("H") and len(seg) > 1 and seg[1].isupper() else seg
+    if not seg:
+        return ""
+    t, rest = seg[0], seg[1:]
+    try:
+        if t == "N":
+            kind = H_NOUN.get(rest[:1], "")
+            bits = [GENDER.get({"m": "M", "f": "F"}.get(rest[1:2], ""), "") if rest[1:2] in "mf" else "", H_NUMBER.get(rest[2:3], "")]
+            return " ".join(x for x in ["Noun -", kind] + bits if x)
+        if t == "V":
+            stem, aspect = H_STEM.get(rest[:1], ""), H_ASPECT.get(rest[1:2], "")
+            tail = rest[2:]
+            person = H_PERSON.get(tail[:1], "") if tail[:1].isdigit() else ""
+            tail = tail[1:] if person else tail
+            gender = H_GENDER.get(tail[:1], "") if tail else ""
+            number = H_NUMBER.get(tail[1:2], "") if len(tail) > 1 else ""
+            return " ".join(x for x in ["Verb -", stem, aspect, person, gender, number] if x)
+        if t == "A":
+            return "Adjective"
+        if t == "R":
+            return "Preposition"
+        if t == "C":
+            return "Conjunction"
+        if t == "D":
+            return "Adverb"
+        if t == "P":
+            return "Pronoun"
+        if t == "S":
+            return "Pronominal Suffix"
+        if t == "T":
+            return "Particle - " + H_PARTICLE.get(rest[:1], "") if rest[:1] in H_PARTICLE else "Particle"
+    except Exception:
+        pass
+    return seg
+
+
+def build_hebrew(tahot_files, out_dir: Path, wanted: set):
+    """TAHOT lines: ref#pos=type | Hebrew | transliteration | English | Strong's (prefix/{main}/suffix) | morphology."""
+    books = collections.OrderedDict()
+    for f in tahot_files:
+        for line in Path(f).read_text(encoding="utf-8").splitlines():
+            m = re.match(r"^(\w{3})\.(\d+)\.(\d+)(?:\([\d.]+\))?#(\d+)=(\S+)\t", line)
+            if not m:
+                continue
+            book, ch, vs, _pos, wtype = m.groups()
+            read_text = wtype.startswith("L") or wtype.startswith("Q")  # Leningrad + Qere preferred; other readings only as fallback
+            cols = line.split("\t")
+            if len(cols) < 6:
+                continue
+            surface = cols[1].replace("/", "").replace("\\", "").replace("׃", "").strip()
+            translit = cols[2].replace(".", "").replace("/", "")
+            english = re.sub(r"\s*/\s*", " ", cols[3]).strip()
+            main = re.search(r"\{(H\d+)", cols[4]) or re.search(r"(H\d+)", cols[4])
+            if not main:
+                continue
+            num = norm_strongs(main.group(1))
+            morph = " + ".join(x for x in (decode_hebrew_segment(seg) for seg in cols[5].split("/")) if x)
+            wanted.add(num)
+            books.setdefault(book, collections.OrderedDict()).setdefault(f"{int(ch)}:{int(vs)}", []).append(
+                (read_text, [english, surface, translit, morph, num]))
+    write_books(books, out_dir)
 
 
 def main():
     if len(sys.argv) < 5:
-        sys.exit("usage: build_strongs.py <greek-dict.js> <hebrew-dict.js> <out-dir> <TAGNT file> [TAGNT file...]")
+        sys.exit("usage: build_strongs.py <greek-dict.js> <hebrew-dict.js> <out-dir> <TAGNT/TAHOT file> [more files...]")
     gd, hd, out, *tagnt = sys.argv[1:]
     out_dir = Path(out)
     out_dir.mkdir(parents=True, exist_ok=True)
     greek = load_js_dict(Path(gd), "strongsGreekDictionary")
     hebrew = load_js_dict(Path(hd), "strongsHebrewDictionary")
     wanted: set = set()
-    build_greek(tagnt, out_dir, greek, wanted)
+    greek_files = [f for f in tagnt if "tahot" not in f.lower()]
+    hebrew_files = [f for f in tagnt if "tahot" in f.lower()]
+    if greek_files:
+        build_greek(greek_files, out_dir, greek, wanted)
+    if hebrew_files:
+        build_hebrew(hebrew_files, out_dir, wanted)
     lex = {}
     for num in sorted(wanted):
         src = greek if num.startswith("G") else hebrew
@@ -130,7 +227,7 @@ def main():
             continue
         d = (e.get("strongs_def") or "").strip()
         deriv = (e.get("derivation") or "").strip()
-        lex[num] = {"w": e.get("lemma", ""), "t": e.get("translit", ""), "d": ((d[:1].upper() + d[1:]) + (". " + deriv[:1].upper() + deriv[1:] if deriv else "")).strip(),
+        lex[num] = {"w": e.get("lemma", ""), "t": e.get("translit") or e.get("xlit") or e.get("pron") or "", "d": ((d[:1].upper() + d[1:]) + (". " + deriv[:1].upper() + deriv[1:] if deriv else "")).strip(),
                     "k": e.get("kjv_def", "")}
     (out_dir / "lexicon.json").write_text(json.dumps(lex, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("lexicon entries:", len(lex))
