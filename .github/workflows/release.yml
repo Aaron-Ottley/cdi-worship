@@ -10,6 +10,8 @@ permissions:
 jobs:
   windows:
     runs-on: windows-2022 # windows-latest ships a Visual Studio version the native NDI module cannot find
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144 # the bundled Strong's data needs more than node's default 2GB heap
     defaults:
       run:
         working-directory: cdi-worship
@@ -28,7 +30,10 @@ jobs:
           name: windows
           path: cdi-worship/dist/*.exe
   mac:
-    runs-on: macos-14 # Apple Silicon
+    runs-on: macos-14 # Apple Silicon. Private repos may not get this runner; it works once the repo is public.
+    continue-on-error: true # a Mac failure must not block the Windows release
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
     defaults:
       run:
         working-directory: cdi-worship
@@ -47,7 +52,7 @@ jobs:
           name: mac
           path: cdi-worship/dist/*.dmg
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: ${{ always() && startsWith(github.ref, 'refs/tags/v') && needs.windows.result == 'success' }}
     needs: [windows, mac]
     runs-on: ubuntu-latest
     steps:
