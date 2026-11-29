@@ -26,13 +26,104 @@ import { checkName } from "../../helpers/show"
 
 const SCRIPTURE_API_URL = "https://api.churchapps.org/content/bibles"
 
-export async function getApiBiblesList() {
+// ---- CDI: the church's own API.Bible key (free Starter plan: 3 licensed Bibles such as NKJV and NLT, non-commercial use) ----
+const USER_KEY_STORAGE = "cdiApiBibleKey"
+export function getUserApiBibleKey(): string {
     try {
-        return await ApiBiblesList("*", SCRIPTURE_API_URL)
+        return localStorage.getItem(USER_KEY_STORAGE) || ""
+    } catch (_err) {
+        return ""
+    }
+}
+export function setUserApiBibleKey(key: string) {
+    try {
+        if (key) localStorage.setItem(USER_KEY_STORAGE, key.trim())
+        else localStorage.removeItem(USER_KEY_STORAGE)
+    } catch (err) {
+        console.warn("Could not save the API.Bible key:", err)
+    }
+}
+
+// Quick check that a key is accepted by API.Bible (so a typo is reported instead of silently ignored).
+export async function checkApiBibleKey(key: string): Promise<"ok" | "rejected" | "offline"> {
+    try {
+        const res = await fetch("https://api.scripture.api.bible/v1/bibles?language=eng&include-full-details=false", { headers: { "api-key": key.trim() } })
+        if (res.ok) return "ok"
+        return res.status === 401 || res.status === 403 ? "rejected" : "offline"
+    } catch (_err) {
+        return "offline"
+    }
+}
+
+// The versions the church uses most, in the order they should appear: 1 KJV, 2 NKJV, 3 NLT, 4 NIV, 5 Amplified. Anything else follows A-Z.
+export function bibleRank(name: string = ""): number {
+    if (/^new king james|nkjv/i.test(name)) return 2
+    if (/^king james|kjv/i.test(name) && !/cambridge|thai/i.test(name)) return 1
+    if (/^new living translation|\bnlt\b/i.test(name)) return 3
+    if (/^new international version/i.test(name) && !/reader|anglici/i.test(name)) return 4
+    if (/^amplified/i.test(name)) return 5
+    return 99
+}
+
+export async function getApiBiblesList() {
+    let list: any[]
+    try {
+        list = await ApiBiblesList("*", SCRIPTURE_API_URL)
     } catch (err) {
         console.error("Error loading API Bible:", err)
-        return await ApiBiblesList(getKey("bibleapi"))
+        list = await ApiBiblesList(getKey("bibleapi"))
     }
+
+    // add the versions the church's own key can use (NKJV, NLT...) that the shared list does not have
+    const userKey = getUserApiBibleKey()
+    if (userKey) {
+        try {
+            const mine: any[] = await ApiBiblesList(userKey)
+            const have = new Set(list.map((b) => b.sourceKey))
+            for (const bible of mine) {
+                if (have.has(bible.sourceKey)) continue
+                const extra: any = { ...bible, direct: true } // direct = load through the church's own key
+                // licensed texts must show their copyright notice: fetch it, but only for the versions the church uses (saves API calls)
+                if (bibleRank(extra.name) < 99) {
+                    try {
+                        const res = await fetch(`https://api.scripture.api.bible/v1/bibles/${extra.sourceKey}`, { headers: { "api-key": userKey } })
+                        const copyright = (await res.json())?.data?.copyright
+                        if (copyright) Object.assign(extra, { copyright, attributionRequired: true, attributionString: copyright })
+                    } catch (_err) {}
+                }
+                list.push(extra)
+            }
+        } catch (err) {
+            console.warn("The API.Bible key could not list Bibles (wrong key, or monthly limit reached):", err)
+        }
+    }
+    return list
+}
+
+// Add the church's main versions to the list (once on first run, and again after a key is saved).
+export async function addChurchBibles(removeOthers: boolean): Promise<string[]> {
+    const list = (await getApiBiblesList()).map((a: any) => customBibleData(a))
+    const english = (b: any) => b.language === "eng" || b.language === "en"
+    const pick = (re: RegExp, exclude?: RegExp) => list.find((b: any) => english(b) && re.test(b.name) && !(exclude && exclude.test(b.name)))
+    const wanted: any[] = [pick(/^king james/i, /cambridge/i), pick(/^new king james/i), pick(/^new living translation/i), pick(/^new international version/i, /reader|anglici/i), pick(/^amplified/i)].filter(Boolean)
+    if (!wanted.length) return []
+    const added: string[] = []
+    scriptures.update((a) => {
+        wanted.forEach((bible: any) => {
+            if (Object.values(a).some((x: any) => x.id === bible.sourceKey || bibleRank(x.customName || x.name) === bibleRank(bible.name))) return // already in the list
+            a[uid()] = { name: bible.name, api: true, direct: !!bible.direct, id: bible.sourceKey, metadata: { copyright: bible.copyright }, attributionRequired: bible.attributionRequired, attributionString: bible.attributionString } as any
+            added.push(bible.name)
+        })
+        if (removeOthers) {
+            // first view shows ONLY the church's versions; anyone can still add more with "New scripture". Local files and collections are never touched.
+            Object.keys(a).forEach((key) => {
+                const entry: any = a[key]
+                if (entry.api && !entry.collection && bibleRank(entry.customName || entry.name) === 99) delete a[key]
+            })
+        }
+        return a
+    })
+    return added
 }
 
 export async function loadJsonBible(id: string) {
@@ -42,6 +133,7 @@ export async function loadJsonBible(id: string) {
     if (isApi) {
         const key = getKey("bibleapi")
         const apiId = scriptureData?.id || id
+        if ((scriptureData as any)?.direct) return await JsonBibleApi(key, apiId) // CDI: versions that come from the church's own API.Bible key
         try {
             return await JsonBibleApi(key, apiId, SCRIPTURE_API_URL)
         } catch (err) {

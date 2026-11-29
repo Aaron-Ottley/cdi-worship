@@ -6,7 +6,7 @@
     import { scriptures } from "../../../stores"
     import { translateText } from "../../../utils/language"
     import { replace } from "../../../utils/languageData"
-    import { customBibleData, getApiBiblesList } from "../../drawer/bible/scripture"
+    import { addChurchBibles, customBibleData, checkApiBibleKey, getApiBiblesList, getUserApiBibleKey, setUserApiBibleKey } from "../../drawer/bible/scripture"
     import { clone, sortByName } from "../../helpers/array"
     import T from "../../helpers/T.svelte"
     import HRule from "../../input/HRule.svelte"
@@ -73,10 +73,43 @@
             const existingId = Object.entries(a).find(([_key, value]: any) => value.id === id)?.[0]
 
             if (existingId) delete a[existingId]
-            else a[uid()] = { name: bible.name, api: true, id, metadata: { copyright: bible.copyright }, attributionRequired: bible.attributionRequired, attributionString: bible.attributionString }
+            else a[uid()] = { name: bible.name, api: true, direct: !!(bible as any).direct, id, metadata: { copyright: bible.copyright }, attributionRequired: bible.attributionRequired, attributionString: bible.attributionString }
 
             return a
         })
+    }
+
+    // CDI: the church's own free API.Bible key (Starter plan lets you pick 3 licensed Bibles, e.g. NKJV and NLT; non-commercial use only)
+    let apiKey = getUserApiBibleKey()
+    let keyMessage = ""
+    let keyBusy = false
+    async function saveKey() {
+        keyBusy = true
+        keyMessage = ""
+        try {
+            if (apiKey.trim()) {
+                const check = await checkApiBibleKey(apiKey)
+                if (check === "rejected") {
+                    keyMessage = "API.Bible did not accept that key. Copy it again from your api.bible account."
+                    keyBusy = false
+                    return
+                }
+                if (check === "offline") {
+                    keyMessage = "Could not reach API.Bible. Check the internet connection and try again."
+                    keyBusy = false
+                    return
+                }
+            }
+            setUserApiBibleKey(apiKey)
+            bibles = []
+            recommended = []
+            await loadApiBibles()
+            const added = apiKey.trim() ? await addChurchBibles(false) : []
+            keyMessage = !apiKey.trim() ? "Key removed." : added.length ? "Added: " + added.join(", ") : "Key saved. Your versions are in the list below."
+        } catch (err) {
+            keyMessage = "That key did not work. Check it at api.bible and try again."
+        }
+        keyBusy = false
     }
 
     function search(e: any) {
@@ -122,6 +155,15 @@
     {:else}
         <div class="info">
             <T id="scripture.bibles" /> & YouVersion
+        </div>
+
+        <div class="keybox">
+            <p>
+                NKJV, NLT and other licensed Bibles: make a free account at <Link url="https://api.bible/sign-up">api.bible</Link> (Starter plan, choose your 3 Bibles), copy your API key, and paste it here. It stays on this computer.
+            </p>
+            <MaterialTextInput label="API.Bible key" value={apiKey} on:input={(e) => (apiKey = e.detail)} />
+            <MaterialButton variant="outlined" disabled={keyBusy} on:click={saveKey}>{keyBusy ? "Checking…" : "Save key and add my Bibles"}</MaterialButton>
+            {#if keyMessage}<p class="keymsg">{keyMessage}</p>{/if}
         </div>
 
         <MaterialTextInput label="main.search" id="scriptureApiSearchInput" value="" on:input={search} autofocus />
@@ -189,6 +231,25 @@
 {/if}
 
 <style>
+    .keybox {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 14px;
+        padding: 12px;
+        background-color: var(--primary-darker);
+        border-radius: 8px;
+        font-size: 0.9em;
+    }
+    .keybox p {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        line-height: 1.4;
+    }
+    .keymsg {
+        opacity: 0.85;
+    }
     .list {
         display: flex;
         flex-direction: column;
