@@ -1,4 +1,10 @@
 appId: org.championdynamics.worship
+
+# Where installed copies look for updates (the repo's Releases page, file latest.yml)
+publish:
+    - provider: github
+      owner: Aaron-Ottley
+      repo: cdi-worship
 productName: CDI Worship
 artifactName: CDI-Worship-${version}-${arch}.${ext}
 

@@ -4,6 +4,7 @@ import type { TrimmedShows } from "../Show"
 
 export enum ToMain {
     ALERT = "ALERT",
+    UPDATE_AVAILABLE = "UPDATE_AVAILABLE",
     TOAST = "TOAST",
     MENU = "MENU",
     API = "API",
@@ -36,6 +37,7 @@ export enum ToMain {
 }
 export interface ToMainSendPayloads {
     [ToMain.ALERT]: string
+    [ToMain.UPDATE_AVAILABLE]: { version: string }
     [ToMain.TOAST]: string
     [ToMain.MENU]: string
     [ToMain.API]: { action: string; data?: any }

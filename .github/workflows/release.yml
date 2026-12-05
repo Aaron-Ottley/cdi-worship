@@ -28,7 +28,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: windows
-          path: cdi-worship/dist/*.exe
+          # latest.yml + .blockmap are what installed copies read to find updates
+          path: |
+            cdi-worship/dist/*.exe
+            cdi-worship/dist/*.exe.blockmap
+            cdi-worship/dist/latest.yml
   mac:
     runs-on: macos-14 # Apple Silicon. Private repos may not get this runner; it works once the repo is public.
     continue-on-error: true # a Mac failure must not block the Windows release
@@ -69,6 +73,9 @@ jobs:
           $app = Join-Path $env:LOCALAPPDATA 'Programs\CDI Worship\CDI Worship.exe'
           if (-not (Test-Path $app)) { Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter '*.exe' | Select-Object -First 10 FullName; throw "Installed app not found at $app" }
           Write-Host "Installed OK: $app"
+          $upd = Join-Path $env:LOCALAPPDATA 'Programs\CDI Worship\resources\app-update.yml'
+          if (-not (Test-Path $upd)) { throw "Update settings (app-update.yml) are missing, so this install could never find updates" }
+          Write-Host "Update feed present: $(Get-Content $upd -Raw)"
       - name: Launch and check the app starts
         shell: pwsh
         run: |

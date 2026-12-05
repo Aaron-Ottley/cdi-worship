@@ -1,71 +1,34 @@
-// import { Notification, app } from "electron"
 import { autoUpdater } from "electron-updater"
 import { isProd } from ".."
+import { sendToMain } from "../IPC/main"
+import { ToMain } from "../../types/IPC/ToMain"
 
-// let notification: Notification | null
+// WHY ask-first: a church PC must never restart by itself during a service. The app only tells the interface that a newer
+// version exists; the operator decides ("Update now / Later"). Nothing is downloaded or installed until they say yes.
+let ready = false
+
+function setup() {
+    if (ready) return
+    ready = true
+    autoUpdater.autoDownload = false
+    autoUpdater.autoInstallOnAppQuit = false
+    autoUpdater.on("update-available", (info) => sendToMain(ToMain.UPDATE_AVAILABLE, { version: info.version }))
+    autoUpdater.on("update-downloaded", () => autoUpdater.quitAndInstall())
+    autoUpdater.on("error", (err) => console.error("Auto-update error:", err?.message || err))
+}
 
 export default async function checkForUpdates() {
-    if (!isProd) return
+    // Unsigned Mac apps cannot self-update (macOS requires a signature), so only Windows and Linux check.
+    if (!isProd || process.platform === "darwin") return
 
     try {
-        await autoUpdater.checkForUpdatesAndNotify()
+        setup()
+        await autoUpdater.checkForUpdates()
     } catch (err) {
-        console.error("Auto-update error:", err)
+        console.error("Update check failed (offline or no release yet):", err)
     }
+}
 
-    // {
-    //   title: app.getName(),
-    //   body: "Downloading new update...",
-    // }
-
-    // autoUpdater.logger = console;
-
-    // autoUpdater.on("update-available", () => {
-    //   notification = new Notification({
-    //     title: app.getName(),
-    //     body: "Updates are available. Click to download.",
-    //     silent: true,
-    //     icon: nativeImage.createFromPath(join(__dirname, "..", "..", "public", "icon.png")),
-    //   })
-    //   notification.show()
-    //   notification.on("click", () => {
-    //     autoUpdater.downloadUpdate().catch((err) => {
-    //       console.error(JSON.stringify(err))
-    //     })
-    //   })
-    // })
-
-    // // autoUpdater.on("update-not-available", () => {
-    // //   notification = new Notification({
-    // //     title: app.getName(),
-    // //     body: "Your software is up to date.",
-    // //     silent: true,
-    // //     icon: nativeImage.createFromPath(join(__dirname, "..", "..", "public", "icon.png"))
-    // //   })
-    // //   notification.show()
-    // // })
-
-    // autoUpdater.on("update-downloaded", () => {
-    //   notification = new Notification({
-    //     title: app.getName(),
-    //     body: "The updates are ready. Click to quit and install.",
-    //     silent: true,
-    //     icon: nativeImage.createFromPath(join(__dirname, "..", "..", "public", "icon.png")),
-    //   })
-    //   notification.show()
-    //   notification.on("click", () => {
-    //     autoUpdater.quitAndInstall()
-    //   })
-    // })
-
-    // autoUpdater.on("error", (err) => {
-    //   notification = new Notification({
-    //     title: app.getName(),
-    //     body: "Error: " + JSON.stringify(err) + "\n" + autoUpdater.getFeedURL(),
-    //     silent: true,
-    //     // icon: nativeImage.createFromPath(join(__dirname, "..", "..", "public", "icon.png")),
-    //   })
-
-    //   notification.show()
-    // })
+export function downloadUpdate() {
+    autoUpdater.downloadUpdate().catch((err) => console.error("Update download failed:", err))
 }

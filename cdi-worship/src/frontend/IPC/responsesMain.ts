@@ -153,6 +153,7 @@ export const mainResponses: MainResponses = {
     [ToMain.MENU]: (a) => menuClick(a),
     [ToMain.API]: async (a) => await API_ACTIONS[a.action]?.(a.data),
     [Main.DATA_PATH]: (a) => dataPath.set(a),
+    [ToMain.UPDATE_AVAILABLE]: (a) => promptForUpdate(a.version),
     [ToMain.ALERT]: (a) => {
         alertMessage.set(a || "")
 
@@ -527,4 +528,15 @@ export const mainResponses: MainResponses = {
     [Main.TIMECODE_VALUE]: (data) => updateTimelineTime(data!),
     [Main.TIMECODE_STATUS]: (data) => updateTimelineStatus(data!),
     [Main.TIMECODE_AUDIO_DATA]: (data) => processTimecodeFrame(data!)
+}
+
+
+// CDI: "Update now / Later" prompt. Never shown while anything is live on an audience screen (retried each minute for up to 2 hours).
+async function promptForUpdate(version: string, tries = 0) {
+    const live = Object.values(get(outputs)).some((o: any) => o?.out?.slide || o?.out?.background || o?.out?.overlays?.length)
+    if (live) {
+        if (tries < 120) setTimeout(() => promptForUpdate(version, tries + 1), 60 * 1000)
+        return
+    }
+    if (await confirmCustom(`CDI Worship ${version} is available.<br><br>Update now? The app will download it, close and reopen.`)) sendMain(Main.UPDATE_DOWNLOAD)
 }
